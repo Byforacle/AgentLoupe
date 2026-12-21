@@ -35,7 +35,7 @@ def _make_cert(directory: Path) -> tuple[Path, Path]:
     return cert, key
 
 
-TOOL_COMMAND = "ls /"
+TOOL_COMMAND = "ls -la"   # inside the working directory, which agents allow
 MAX_TOOL_CALLS = 8      # per server: a confused client can never loop forever
 _tool_calls_issued = 0
 
@@ -82,8 +82,12 @@ class _Handler(BaseHTTPRequestHandler):
         # Act as a one-step agent model for clients that offer a Bash tool:
         # ask for one command, then finish once its result comes back.
         offers_bash = any(t.get("name") == "Bash" for t in body.get("tools") or [])
-        answered = isinstance(last, list) and any(
-            isinstance(b, dict) and b.get("type") == "tool_result" for b in last)
+        # One tool round per conversation: any tool_result in the history ends
+        # it (clients may append reminder messages after the result).
+        answered = any(
+            isinstance(m.get("content"), list)
+            and any(isinstance(b, dict) and b.get("type") == "tool_result" for b in m["content"])
+            for m in body.get("messages") or [] if isinstance(m, dict))
         global _tool_calls_issued
         if offers_bash and not answered and _tool_calls_issued < MAX_TOOL_CALLS:
             _tool_calls_issued += 1

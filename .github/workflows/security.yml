@@ -18,7 +18,8 @@ jobs:
       - uses: gitleaks/gitleaks-action@v2
 
   dependency-review:
-    if: github.event_name == 'pull_request'
+    # Needs GitHub Advanced Security on private repositories; runs once public.
+    if: github.event_name == 'pull_request' && !github.event.repository.private
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -17,6 +17,9 @@ First public developer alpha.
   touch what the agent produced (for example a scanner opening a script it
   wrote) join the chain. `record --linger N` keeps tracing after the command
   exits to catch such delayed effects.
+- Exec events are reported only for processes that carry a chain label or are
+  inside the capture scope; other programs on the host and their command lines
+  are not recorded.
 - `agentloupe live` requires `--pid`, `--uid`, `--claude` (scoped to the
   invoking user) or a confirmed `--system-wide`.
 - Each collector run begins with a `SESSION` record (run id, scope, clock

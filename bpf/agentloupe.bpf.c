@@ -2653,6 +2653,15 @@ int BPF_KRETPROBE(r6_exec) {
 
     /* Tag persists across execve: PID/TID unchanged, so existing thread_tag entries still valid */
 
+    /* Report an exec only when it is part of a causal chain (either source
+     * carries a label) or happens inside the capture scope. Other programs on
+     * the host, and their command lines, are none of this capture's business. */
+    if (!tag && src_b_cls == SEM_U &&
+        !in_capture_scope(pid, (__u32)bpf_get_current_uid_gid())) {
+        bpf_map_delete_elem(&execve_args, &tid);
+        return 0;
+    }
+
     __u32 k0 = 0;
     struct pe_wrapper *pw = bpf_map_lookup_elem(&pe_scratch, &k0);
     if (!pw) {

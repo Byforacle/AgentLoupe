@@ -17,7 +17,8 @@ FIXTURE="${ROOT}/tests/e2e/tls_fixture.py"
 COLLECTOR="${COLLECTOR:-${ROOT}/agentloupe-collector}"
 AGENTLOUPE="${AGENTLOUPE:-${ROOT}/.venv/bin/agentloupe}"
 PYTHON="${PYTHON:-python3}"
-WORK="$(mktemp -d /tmp/agentloupe-e2e.XXXXXX)"
+# Not /tmp: on many distributions it is a tmpfs, and RAM is tight on small hosts.
+WORK="$(mktemp -d "${E2E_TMPDIR:-/var/tmp}/agentloupe-e2e.XXXXXX")"
 DB="${WORK}/data/e2e.db"
 PORT="${PORT:-7411}"
 TOKEN="e2e-$(head -c 12 /dev/urandom | od -An -tx1 | tr -d ' \n')"
@@ -148,7 +149,8 @@ pass "an independent process (cat ${READER_SHELL}) that read the agent's file 3 
 
 echo "== web server =="
 AGENTLOUPE_TOKEN="${TOKEN}" "${AGENTLOUPE}" serve --db "${DB}" --port "${PORT}" >"${WORK}/serve.log" 2>&1 &
-PIDS+=($!)
+SERVE_PID=$!
+PIDS+=("${SERVE_PID}")
 for _ in $(seq 50); do curl -s -o /dev/null "http://127.0.0.1:${PORT}/api/v1/healthz" && break; sleep 0.2; done
 http() { curl -s -o "${WORK}/body" -w '%{http_code}' --path-as-is "$@"; }
 [[ "$(http "http://127.0.0.1:${PORT}/api/v1/captures")" == "401" ]] || fail "API answered without a token"
@@ -178,6 +180,7 @@ p=$!; sleep 2
 kill -0 "${p}" 2>/dev/null && { kill "${p}"; fail "unauthenticated network bind was allowed"; }
 set -e
 pass "unauthenticated non-loopback bind refused"
+kill "${SERVE_PID}" 2>/dev/null || true
 
 echo "== live --pid: attach to a running process =="
 LIVE_PORT="$((PORT + 2))"
@@ -240,18 +243,26 @@ if [[ -n "${CLAUDE_BIN:-}" ]]; then
   echo "== real Claude Code against the local model endpoint =="
   # Claude Code (Bun) carries a stripped BoringSSL; the fixture asks it to run
   # one Bash command, so the capture must show the call, the tool and the exec.
+  avail_mb=$(( $(awk '/MemAvailable/ {print $2}' /proc/meminfo) / 1024 ))
+  (( avail_mb >= 900 )) || fail "only ${avail_mb} MB available; Claude Code needs ~900 MB headroom"
+  # Keep Claude Code in a memory-capped cgroup so a runaway cannot starve the host.
+  cap=()
+  if command -v systemd-run >/dev/null 2>&1; then
+    cap=(systemd-run --scope --quiet -p MemoryMax=800M -p MemorySwapMax=0)
+  fi
   mkdir -p "${WORK}/cc-home"
   (cd "${WORK}" && HOME="${WORK}/cc-home" ANTHROPIC_BASE_URL="https://127.0.0.1:$(cat "${WORK}/port")" \
     ANTHROPIC_API_KEY="sk-ant-fixture-key" NODE_TLS_REJECT_UNAUTHORIZED=0 \
     CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 DISABLE_AUTOUPDATER=1 \
-    timeout 240 "${AGENTLOUPE}" record --db "${DB}" --collector "${COLLECTOR}" --payload redacted --quiet-collector -- \
-    "${CLAUDE_BIN}" -p "List the root directory." --allowedTools "Bash(ls:*)" --max-turns 3 \
+    timeout 240 "${AGENTLOUPE}" record --db "${DB}" --collector "${COLLECTOR}" --payload redacted --quiet-collector \
+    --binary-path "${CLAUDE_BIN}" -- \
+    "${cap[@]}" "${CLAUDE_BIN}" -p "List the current directory." --allowedTools "Bash(ls:*)" --max-turns 3 \
     >"${WORK}/claude.out" 2>"${WORK}/claude.err") || true
   grep -q "stripped BoringSSL" "${AGENTLOUPE_HOME}/collector.log" || { tail "${WORK}/claude.err" >&2; fail "BoringSSL entry points not found in ${CLAUDE_BIN}"; }
   CC="$(sql "SELECT id FROM captures ORDER BY started_at_ms DESC LIMIT 1")"
   calls="$(sql "SELECT COUNT(*) FROM llm_calls WHERE capture_id = ?" "${CC}")"
   tools="$(sql "SELECT COUNT(*) FROM tool_calls WHERE capture_id = ? AND tool_name = 'Bash'" "${CC}")"
-  execs="$(sql "SELECT COUNT(*) FROM audit_events WHERE capture_id = ? AND audit_type LIKE 'prop_r6%' AND target LIKE '%/ls'" "${CC}")"
+  execs="$(sql "SELECT COUNT(*) FROM audit_events WHERE capture_id = ? AND audit_type LIKE 'prop_r6%' AND comm = 'ls' AND chain_id IS NOT NULL" "${CC}")"
   [[ "${calls}" -ge 2 && "${tools}" -ge 1 && "${execs}" -ge 1 ]] \
     || { tail "${WORK}/claude.err" >&2; fail "Claude Code capture: calls=${calls} bash_tools=${tools} ls_execs=${execs}"; }
   pass "Claude Code: ${calls} model calls, Bash tool call, and the ls exec it caused (chain-labelled)"
