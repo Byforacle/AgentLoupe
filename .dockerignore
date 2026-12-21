@@ -1,0 +1,10 @@
+# Only the collector sources, build files and license material enter the image.
+*
+!Makefile
+!LICENSE
+!NOTICE
+!THIRD_PARTY_NOTICES.md
+!LICENSES/
+!bpf/
+!docs/known_limitations.md
+!scripts/verify_static.sh

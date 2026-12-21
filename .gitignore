@@ -1,0 +1,29 @@
+# build output
+.output/
+/agentloupe-collector
+/agentloupe-collector-static
+/release/
+*.o
+*.a
+*.so
+*.tmp
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+
+# captured data never belongs in git
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.jsonl
+!examples/demo_capture.jsonl
+
+.DS_Store
+._*
+.env
+.env.*

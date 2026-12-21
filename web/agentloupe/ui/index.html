@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentLoupe</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/app.css">
+<script type="module" src="/assets/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/" data-i18n-title="brand.home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle class="brand-dot" cx="10" cy="10" r="2.1"/></svg>
+    AgentLoupe
+  </a>
+  <div class="picker">
+    <button id="capture-btn" class="capture-btn" aria-haspopup="listbox" aria-expanded="false">
+      <span class="capture-title" id="capture-title"></span>
+      <span class="capture-sub" id="capture-sub"></span>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div id="capture-pop" class="capture-pop" hidden>
+      <input id="capture-q" type="search" autocomplete="off" data-i18n-placeholder="picker.search">
+      <div id="capture-list" class="capture-list" role="listbox"></div>
+    </div>
+  </div>
+  <div class="scope" id="scope" role="status"></div>
+  <dl class="facts" id="facts"></dl>
+  <div class="health" id="health" role="status"></div>
+  <div class="tools">
+    <button id="lang-btn" class="icon-btn" data-i18n-title="tools.language">中</button>
+    <button id="size-btn" class="icon-btn" data-i18n-title="tools.size">Aa</button>
+    <button id="theme-btn" class="icon-btn" data-i18n-title="tools.theme">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.8a7.2 7.2 0 0 1 0 14.4z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs" aria-label="views">
+  <button data-view="timeline" data-i18n="view.timeline"></button>
+  <button data-view="conversation" data-i18n="view.conversation"></button>
+  <button data-view="tree" data-i18n="view.tree"></button>
+  <button data-view="prop-graph" data-i18n="view.graph"></button>
+  <button data-view="logs" data-i18n="view.logs"></button>
+</nav>
+
+<div class="shell" id="shell">
+  <main class="stage" id="stage" aria-live="polite"></main>
+  <aside class="detail" id="detail" hidden></aside>
+</div>
+<div class="toast" id="toast" hidden role="alert"></div>
+</body>
+</html>

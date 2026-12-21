@@ -1,0 +1,34 @@
+[project]
+name = "agentloupe"
+version = "0.1.0a1"
+description = "Non-intrusive causal observability for AI agents with eBPF: CLI, storage and web UI"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.11"
+dependencies = [
+    "brotli>=1.1",
+    "fastapi>=0.110",
+    "pydantic>=2,<3",
+    "uvicorn>=0.27",
+]
+
+[project.optional-dependencies]
+test = ["httpx>=0.27"]
+
+[project.urls]
+Homepage = "https://github.com/Byforacle/AgentLoupe"
+Issues = "https://github.com/Byforacle/AgentLoupe/issues"
+
+[project.scripts]
+agentloupe = "agentloupe.cli:cli"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["agentloupe*", "consumer*", "api*"]
+
+[tool.setuptools.package-data]
+agentloupe = ["ui/*.html", "ui/assets/*"]
+consumer = ["schema.sql"]
