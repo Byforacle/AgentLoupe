@@ -130,6 +130,7 @@ struct {
 
 struct ssl_tag_key {
     __u32 pid;
+    __u32 _pad;   /* explicit so key initializers zero it: map keys compare all bytes */
     __u64 ssl;
 };
 
@@ -542,9 +543,8 @@ static __always_inline struct stag *lookup_tag(u32 pid, u32 tid);
 
 static __always_inline void skey_clear(struct sock_key *sk)
 {
-    sk->sk_ptr = 0; sk->netns = 0; sk->family = 0; sk->proto = 0;
-    sk->saddr4 = 0; sk->daddr4 = 0; sk->sport = 0; sk->dport = 0;
-    sk->saddr6[0] = 0; sk->daddr6[0] = 0;
+    /* Used as a map key: every byte, IPv6 arrays and padding included, must be set. */
+    __builtin_memset(sk, 0, sizeof(*sk));
 }
 
 static __always_inline int stag_ttl_expired(struct stag *tag)

@@ -1,4 +1,13 @@
-# AgentLoupe
+<div align="center">
+
+<pre>
+    _                    _   _
+   / \   __ _  ___ _ __| |_| |    ___  _   _ _ __   ___
+  / _ \ / _` |/ _ \ '_ \ __| |   / _ \| | | | '_ \ / _ \
+ / ___ \ (_| |  __/ | | | |_| |__| (_) | |_| | |_) |  __/
+/_/   \_\__, |\___|_| |_|\__|_____\___/ \__,_| .__/ \___|
+        |___/                                  |_|
+</pre>
 
 **Observe the model call. Trace its effects across the system.**
 
@@ -9,6 +18,8 @@
 ![Status](https://img.shields.io/badge/status-developer%20alpha-b7791f)
 
 **English** | [中文](README.zh-CN.md)
+
+</div>
 
 AgentLoupe is a local, non-intrusive observability tool for AI agents on Linux.
 With eBPF it reads plaintext at user-space TLS call boundaries, recognizes LLM

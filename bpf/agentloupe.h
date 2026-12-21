@@ -147,6 +147,7 @@ struct stag {
 struct ikey {
     __u64 ino;
     __u32 slot;
+    __u32 _pad;   /* explicit so key initializers zero it: map keys compare all bytes */
 };
 
 /* Socket label map key: (pid, fd) */
@@ -169,6 +170,7 @@ struct sock_key {
     __u8  daddr6[16];
     __u16 sport;
     __u16 dport;
+    __u32 _pad;   /* explicit tail padding, zeroed by initializers */
 };
 
 /* Directional 5-tuple without the process-local sock pointer.

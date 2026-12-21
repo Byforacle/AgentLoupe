@@ -120,8 +120,9 @@ CAP2="$(sql "SELECT id FROM captures ORDER BY started_at_ms DESC LIMIT 1")"
 both="$(sql "SELECT COUNT(DISTINCT capture_id) FROM llm_calls WHERE chain_id = 1")"
 [[ "${both}" == "2" ]] || fail "chain_id 1 exists in ${both} capture(s); a run overwrote the other"
 pass "two captures both start at chain_id 1 and keep all 6 calls"
-leaked="$(sql "SELECT (SELECT COUNT(*) FROM audit_events WHERE capture_id = ?1 AND details_json LIKE ?2)
-  + (SELECT COUNT(*) FROM llm_calls WHERE capture_id = ?1 AND (request_body_json LIKE ?2 OR response_body_json LIKE ?2))" "${CAP2}" "%META_${RUN}%")"
+leaked="$(sql "SELECT (SELECT COUNT(*) FROM audit_events WHERE capture_id = ? AND details_json LIKE ?)
+  + (SELECT COUNT(*) FROM llm_calls WHERE capture_id = ? AND (request_body_json LIKE ? OR response_body_json LIKE ?))" \
+  "${CAP2}" "%META_${RUN}%" "${CAP2}" "%META_${RUN}%" "%META_${RUN}%")"
 [[ "${leaked}" == "0" ]] || fail "metadata capture stored prompt text"
 pass "metadata capture stores no prompt text"
 
