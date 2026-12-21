@@ -2,6 +2,7 @@
 
 **看清每一次模型调用，追踪它在系统中引发的一切。**
 
+[![Paper](https://img.shields.io/badge/paper-10.1145%2F3843967.3844687-b31b1b)](https://doi.org/10.1145/3843967.3844687)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-Linux%20x86__64-2f855a)
 ![Kernel](https://img.shields.io/badge/kernel-5.17%2B-555555)
