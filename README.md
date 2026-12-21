@@ -341,6 +341,21 @@ attach captures, databases or screenshots of real data to public issues.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## Citation
+
+If you use AgentLoupe in your research, please cite our paper:
+
+```bibtex
+@inproceedings{bao2026agentloupe,
+  title={AgentLoupe: Kernel-Resident Semantic Causal Labels for AI Agent Observability},
+  author={Bao, Yifei and Liu, Ting and Ren, Yuxin and Huang, Ruizhe and Luo, Likang and Xu, Ziteng and Wang, Yu and Jiang, Peng},
+  booktitle={Proceedings of the 5th Workshop on Practical Adoption Challenges of ML for Systems},
+  pages={53--57},
+  year={2026},
+  doi={10.1145/3843967.3844687}
+}
+```
+
 ## License
 
 Apache-2.0, except the kernel-side eBPF sources, which are

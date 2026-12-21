@@ -306,6 +306,21 @@ Bash 工具调用的全过程。
 
 见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
+## 引用
+
+如果你在研究中使用了 AgentLoupe，请引用我们的论文：
+
+```bibtex
+@inproceedings{bao2026agentloupe,
+  title={AgentLoupe: Kernel-Resident Semantic Causal Labels for AI Agent Observability},
+  author={Bao, Yifei and Liu, Ting and Ren, Yuxin and Huang, Ruizhe and Luo, Likang and Xu, Ziteng and Wang, Yu and Jiang, Peng},
+  booktitle={Proceedings of the 5th Workshop on Practical Adoption Challenges of ML for Systems},
+  pages={53--57},
+  year={2026},
+  doi={10.1145/3843967.3844687}
+}
+```
+
 ## 许可证
 
 Apache-2.0；内核侧 eBPF 源码为 GPL-2.0-only OR BSD-2-Clause。见 [LICENSE](LICENSE)、
